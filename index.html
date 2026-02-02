@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sugarcane Juice Vending Machine</title>
+  <link rel="stylesheet" href="stylee.css">
+  <link rel="stylesheet" href="sugar.js">
+</head>
+<body>
+
+
+<div id="welcome" class="screen active">
+  <div class="logo">🎋</div>
+  <h1>Sugarcane Juice Vending Machine</h1>
+  <p class="subtitle">100% Natural • Freshly Squeezed</p>
+  <button onclick="nextScreen('customize')">Start Order</button>
+</div>
+
+
+<div id="customize" class="screen">
+  <button class="back-btn" onclick="resetMachine()">← Home</button>
+  <button class="cancel-btn" onclick="cancelOrder()">✕ Cancel</button>
+  
+  <h1>Customize Your Drink</h1>
+  
+  <div class="progress-steps">
+    <div class="step active" id="step1">
+      <div class="step-number">1</div>
+      <div class="step-label">Order</div>
+    </div>
+    <div class="step" id="step2">
+      <div class="step-number">2</div>
+      <div class="step-label">Sweetness</div>
+    </div>
+    <div class="step" id="step3">
+      <div class="step-number">3</div>
+      <div class="step-label">Ice</div>
+    </div>
+  </div>
+  
+  <div class="customize-container">
+    <div class="customize-content">
+      <!-- LEFT PANEL: Options -->
+      <div class="options-panel">
+        
+        <!-- Order Selection -->
+        <div class="option-group active-option" id="orderGroup">
+          <label class="option-label">Select Your Order:</label>
+          <div class="option-buttons">
+            <button onclick="selectOrder(this, 'Fresh Sugarcane Juice')">Fresh Sugarcane Juice - ₱100</button>
+          </div>
+        </div>
+
+        <!-- Adjust Sweetness -->
+        <div class="option-group" id="adjustSweetnessGroup">
+          <label class="option-label">Adjust Sweetness?</label>
+          <div class="option-buttons">
+            <button onclick="selectAdjustSweetness(this, 'Yes')">Yes</button>
+            <button onclick="selectAdjustSweetness(this, 'No')">No (Standard)</button>
+          </div>
+        </div>
+
+        <!-- Sweetness Level -->
+        <div class="option-group" id="sweetnessGroup">
+          <label class="option-label">Sweetness Level:</label>
+          <div class="option-buttons">
+            <button onclick="selectSweetness(this, 'Low')">Low</button>
+            <button onclick="selectSweetness(this, 'Medium')">Medium</button>
+          </div>
+        </div>
+
+        <!-- Ice -->
+        <div class="option-group" id="iceGroup">
+          <label class="option-label">Add Ice?</label>
+          <div class="option-buttons">
+            <button onclick="selectIce(this, 'Yes')">Yes</button>
+            <button onclick="selectIce(this, 'No')">No</button>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- RIGHT PANEL: Preview -->
+      <div class="preview-panel">
+        <h2>Your Drink Preview</h2>
+        
+        <div class="cup-preview-container">
+          <div class="preview-cup">
+            <div class="preview-liquid" id="previewLiquid"></div>
+            <div class="preview-ice ice1" id="previewIce"></div>
+            <div class="preview-ice ice2"></div>
+            <div class="preview-ice ice3"></div>
+          </div>
+        </div>
+
+        <div class="preview-details" id="previewText">
+          Select options to customize
+        </div>
+
+        <button class="confirm-order-btn" id="confirmBtn" onclick="showSummary()" disabled>
+          Confirm Order
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- SUMMARY SCREEN -->
+<div id="summary" class="screen">
+  <button class="back-btn" onclick="nextScreen('customize')">← Back</button>
+  <button class="cancel-btn" onclick="cancelOrder()">✕ Cancel</button>
+  
+  <h1>Order Summary</h1>
+  
+  <div class="summary-container" id="summaryContent">
+    <!-- Populated by JS -->
+  </div>
+  
+  <h2 style="color: white; margin: 40px 0 20px;">Select Payment Method</h2>
+  
+  <div class="payment-method" onclick="selectPayment(this, 'PayMaya')">
+    💳 PayMaya
+  </div>
+  <div class="payment-method" onclick="selectPayment(this, 'Cash')">
+    💵 Cash
+  </div>
+  
+  <div class="payment-spinner" id="paymentSpinner"></div>
+  <div class="payment-status" id="paymentStatus"></div>
+  
+  <button id="payBtn" onclick="processPayment()" disabled style="margin-top: 30px; font-size: 24px; padding: 20px 50px;">
+    Pay ₱100
+  </button>
+</div>
+
+<!-- PROCESSING SCREEN -->
+<div id="processing" class="screen">
+  <h1>Preparing Your Drink</h1>
+  <p class="subtitle">Please wait while we prepare your order</p>
+  
+  <div class="processing-container">
+    <div class="process-animation">
+      <div class="cup">
+        <div class="liquid-fill"></div>
+        <div class="ice ice1"></div>
+        <div class="ice ice2"></div>
+        <div class="ice ice3"></div>
+      </div>
+      <div class="juice-stream"></div>
+      <div class="water-stream"></div>
+    </div>
+    
+    <div class="process-text" id="processText">Starting...</div>
+    
+    <div class="progress-bar-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    
+    <div class="timer-display">⏱ <span id="timerDisplay">30s</span></div>
+  </div>
+</div>
+
+<!-- DONE SCREEN -->
+<div id="done" class="screen">
+  <div class="logo">✅</div>
+  <h1>Order Complete!</h1>
+  <p class="done-message">Your fresh sugarcane juice is ready!</p>
+  
+  <p style="color: white; font-size: 18px; margin: 20px 0;">
+    Please collect your drink from the dispenser
+  </p>
+  
+  <button onclick="resetMachine()" style="margin-top: 30px; font-size: 22px; padding: 20px 50px;">
+    Start New Order
+  </button>
+</div>
+
+<script src="script.js"></script>
+
+</body>
+</html>
